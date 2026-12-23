@@ -50,6 +50,7 @@ gl.setPixelRatio(Math.min(devicePixelRatio, 2));
 gl.outputEncoding = THREE.sRGBEncoding;
 gl.shadowMap.enabled = true;
 gl.shadowMap.type = THREE.PCFSoftShadowMap;
+gl.shadowMap.autoUpdate = false;              // redrawn only when something that casts a shadow moves
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 20, 14000);
 const root = new THREE.Group();
 root.rotation.x = -Math.PI / 2;
@@ -78,8 +79,19 @@ const ground = new THREE.Mesh(new THREE.CircleGeometry(2200, 48), new THREE.Shad
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
+let fly = null;                               // camera move in progress
 const ctl = new THREE.OrbitControls(cam, canvas);
 ctl.enableDamping = true; ctl.dampingFactor = .09; ctl.minDistance = 260; ctl.maxDistance = 7000; ctl.zoomSpeed = .8;
+// Wheel and trackpad zoom. OrbitControls takes a fixed step per event, which jerks on a trackpad, so follow the real delta and ease to it.
+let zoomTo = 0;
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  fly = null;
+  const px = e.deltaY * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1);
+  const k = Math.exp(THREE.MathUtils.clamp(px, -120, 120) * (e.ctrlKey ? .01 : .0018));     // ctrlKey marks a trackpad pinch
+  zoomTo = THREE.MathUtils.clamp((zoomTo || cam.position.distanceTo(ctl.target)) * k, ctl.minDistance, ctl.maxDistance);
+}, { capture: true, passive: false });
 
 // ------------------------------------------------------------------ materials
 const mats = {};
@@ -187,7 +199,7 @@ function setDesk() {
 }
 
 // ------------------------------------------------------------------ state
-let now, dirty = true, fly = null;
+let now, dirty = true;
 const anim = { lift: 0, press: 0, spin: 0 };
 const press = (id, on) => $(id).setAttribute('aria-pressed', on);
 const pick = (id, v) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
@@ -204,6 +216,7 @@ function home(jump) {
     d = Math.max(tall / 2 / half / wide, w / 2 / (half * cam.aspect) * 1.12 + 250);
   }
   const pos = target.clone().addScaledVector(dir, d);
+  zoomTo = 0;
   if (jump || calm) { cam.position.copy(pos); ctl.target.copy(target); fly = null; }
   else fly = { t: 0, p0: cam.position.clone(), p1: pos, t0: ctl.target.clone(), t1: target };
 }
@@ -224,7 +237,7 @@ function apply() {
   pick('build', S.build); pick('walls', S.walls); pick('tone', S.tone);
   press('cover', S.cover); press('air', S.air); press('cables', S.cables); press('desk', S.desk); press('power', S.power);
   $('cover').textContent = S.cover ? 'Close cover' : 'Lift cover';
-  dirty = true;
+  dirty = gl.shadowMap.needsUpdate = true;
 }
 function say(name, text) {
   const n = $('note');
@@ -279,15 +292,21 @@ function hit(e) {
   if (S.desk) desk.traverse(o => { if (o.userData.about) list.push(o); });
   return ray.intersectObjects(list, false)[0]?.object.userData;
 }
+const box = new THREE.Box3(), spot = V(0, 0, 0);
+function over(e, o) {                          // cheap hover test, against the bounding box only
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
+  return ray.ray.intersectBox(box.setFromObject(o), spot) ? spot.distanceTo(cam.position) : Infinity;
+}
 let hover = 0;
 canvas.addEventListener('pointermove', e => {     // show that the cover and the key can be clicked
-  if (e.buttons || e.pointerType === 'touch' || e.timeStamp - hover < 80) return;
+  if (e.buttons || zoomTo || e.pointerType === 'touch' || e.timeStamp - hover < 80) return;
   hover = e.timeStamp;
-  const u = hit(e), can = u && (u.role === 'cover' || u.label.startsWith('Power key'));
-  canvas.style.cursor = can ? 'pointer' : 'grab';
-  canvas.title = !can ? '' : u.role === 'cover' ? (S.cover ? 'Close cover' : 'Lift cover') : 'Power';
+  const shown = S.walls !== 'off', lid = shown && over(e, now.cover) < Infinity, key = shown && over(e, now.cap) < Infinity;
+  canvas.style.cursor = lid || key ? 'pointer' : 'grab';
+  canvas.title = key ? 'Power' : lid ? (S.cover ? 'Close cover' : 'Lift cover') : '';
 });
-canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; fly = null; });
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; fly = null; zoomTo = 0; });
 canvas.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   const u = hit(e);
@@ -306,15 +325,24 @@ function size() {
   dirty = true;
 }
 const ease = t => t * t * (3 - 2 * t);
-let last = performance.now();
+let last = performance.now(), slow = 0, busy = false, run = 0, rest = 0;
+// Full resolution at rest, a little less while anything moves, and less still if the machine cannot keep up
+const FULL = gl.getPixelRatio();
+let moving = Math.min(FULL, 1.5);
+const sharp = v => { if (gl.getPixelRatio() !== v) { gl.setPixelRatio(v); dirty = true; } };
 function frame(t) {
   requestAnimationFrame(frame);
-  const dt = Math.min(.05, (t - last) / 1000);
+  const gap = t - last, dt = Math.min(.05, gap / 1000);
+  if (busy && gap < 250) slow = Math.max(0, slow + (gap > 24 ? 1 : -.5));
+  if (slow > 12 && moving > 1) { moving = Math.max(1, moving - .25); slow = 0; }
+  if (busy) { run++; rest = 0; } else { run = 0; rest += gap; }
+  if (run === 2) sharp(moving); else if (rest > 160) sharp(FULL);
   last = t;
   const near = (k, goal, speed) => {
     if (anim[k] === goal) return;
     anim[k] = calm ? goal : anim[k] + Math.sign(goal - anim[k]) * Math.min(Math.abs(goal - anim[k]), dt * speed);
     dirty = true;
+    if (k !== 'spin') gl.shadowMap.needsUpdate = true;
   };
   near('lift', S.cover ? 1 : 0, 1.6); near('press', 0, 5); near('spin', S.power ? 1 : 0, .8);
   now.cover.position.z = ease(anim.lift) * INFO[S.build].lift;
@@ -331,7 +359,14 @@ function frame(t) {
     if (fly.t === 1) fly = null;
     dirty = true;
   }
+  if (zoomTo) {
+    const d = cam.position.distanceTo(ctl.target), next = calm ? zoomTo : zoomTo + (d - zoomTo) * Math.exp(-dt * 14);
+    cam.position.sub(ctl.target).multiplyScalar(next / d).add(ctl.target);
+    if (Math.abs(next / zoomTo - 1) < .0005) zoomTo = 0;
+    dirty = true;
+  }
   if (ctl.update()) dirty = true;
+  busy = dirty;
   if (dirty) { dirty = false; gl.render(scene, cam); }
 }
 setTimeout(() => {
@@ -344,5 +379,5 @@ setTimeout(() => {
   $('load').hidden = true;
   requestAnimationFrame(frame);
 }, 30);
-window.viewer = { S, INFO, built, cam };   // for tests and the console
+window.viewer = { S, INFO, built, cam, gl, scene, ctl };   // for tests and the console
 }
