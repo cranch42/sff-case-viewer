@@ -15,6 +15,7 @@ button{font:inherit;color:inherit;background:none;border:0;min-height:44px;paddi
 button:focus-visible,canvas:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 button:hover{background:#0000000f}
 .set{display:flex;background:var(--panel);border-radius:12px;padding:3px}
+#build{flex-wrap:wrap}
 .set button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 header{position:fixed;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 header>*{pointer-events:auto}
@@ -41,9 +42,9 @@ footer>*{pointer-events:auto}
 <body>
 <canvas id="view" tabindex="0" aria-label="3D model of the case. Drag to orbit, scroll or pinch to zoom."></canvas>
 <header>
-  <div><h1 id="title">Ports up</h1><p id="dims"></p></div>
+  <div><h1 id="title"></h1><p id="dims"></p></div>
   <div class="set" id="build" role="group" aria-label="Build">
-    <button data-v="ports_up">Ports up</button><button data-v="slim_tower">Slim tower</button><button data-v="slim_air">Slim air</button>
+    <button data-v="ports_up">Air Tower (ports up)</button><button data-v="tower_down">Air Tower (ports down)</button><button data-v="slim_tower">Slim AIO</button><button data-v="slim_air">Slim Air</button>
   </div>
 </header>
 <div id="load">Loading the model</div>
@@ -69,8 +70,8 @@ footer>*{pointer-events:auto}
 </footer>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
-<script src="model.js?v=9"></script>
-<script src="desk.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="model.js?v=10"></script>
+<script src="desk.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

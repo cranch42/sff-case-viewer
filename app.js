@@ -7,7 +7,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ------------------------------------------------------------------ content
 const INFO = {
   ports_up: {
-    title: 'Ports up', dims: '268 × 180 × 394 mm, 17.7 L without feet', height: 366, foot: 28, half: 134, lift: 130,
+    title: 'Air Tower (ports up)', dims: '268 × 180 × 394 mm, 17.7 L without feet', height: 366, foot: 28, half: 134, lift: 130,
     air: [
       // CPU: floor intake, tower cooler, top exhaust. [points, share of the path where the air starts to warm up, where it is warm]
       ...[-22, 22].flatMap(d => [-24, 24].map(y => [[[d < 0 ? -215 : 215, y * 2, -14], [d * 3.6, y, -14], [3 + d, y, 10], [6 + d, y, 100], [31 + d, 14 + y, 190], [31 + d, 14 + y, 270], [61 + d * 1.3, y * 1.3, 320], [61 + d * 1.5, y * 1.5, 470]], .5, .75])),
@@ -18,8 +18,19 @@ const INFO = {
       ...[45, 95].map(z => [[[240, 24, z], [140, 24, z], [105, 30, z - 8], [98, 60, z - 14], [98, 100, z - 14], [98, 210, z - 14]], .45, .7]),
     ],
   },
+  tower_down: {      // the card plugs straight into the board, no riser
+    title: 'Air Tower (ports down)', dims: '225 × 180 × 387 mm, 14.0 L without feet', height: 345, foot: 42, half: 113, lift: 90, skirt: true,
+    air: [
+      // CPU: in through the skirt and the floor fan, up the cooler, past the power supply, out the top fan
+      ...[-1, 1].flatMap(s => [-20, 20].map(d => [[[s * 210, 24 + d * 1.6, -20], [s * 118, 24 + d * 1.6, -20], [35 + d * 1.5, 24 + d, -16], [35 + d, 24 + s * 18, 14], [35 + d, s * 22, 90], [33 + d, s * 24, 152], [2 + d, s * 26, 200], [d * 1.2, s * 30, 290], [d * 1.7, s * 34, 345], [d * 1.7, s * 34, 460]], .5, .7])),
+      // GPU: two fans push through the fins to the front and rear, the top one blows through the backplate toward the exhaust fan
+      ...[60, 158].flatMap(z => [-1, 1].map(s => [[[-215, s * 26, z], [-117, s * 26, z], [-88, s * 30, z], [-76, s * 60, z], [-74, s * 95, z], [-74, s * 200, z + 14]], .4, .6])),
+      ...[-22, 22].map(y => [[[-215, y, 256], [-117, y, 256], [-76, y, 256], [-44, y, 262], [-32, y, 292], [-30, y, 345], [-30, y, 460]], .36, .55]),
+      ...[215, 262].map(z => [[[220, 36, z], [120, 36, z], [84, 42, z - 6], [77, 66, z - 8], [77, 100, z - 8], [77, 210, z - 8]], .45, .7]),
+    ],
+  },
   slim_tower: {
-    title: 'Slim tower', dims: '151 × 182 × 445 mm, 10.9 L without the base', height: 397, foot: 48, half: 76, lift: 140,
+    title: 'Slim AIO', dims: '151 × 182 × 445 mm, 10.9 L without the base', height: 397, foot: 48, half: 76, lift: 140,
     air: [
       ...[-45, 0, 40].flatMap(y => [40, 128].map(z => [[[190, y, z], [82, y, z], [60, y * .8 - 8, z + 8], [54, -44, 176], [48, -46, 250], [28, -30, 318], [16, y * .5, 345], [3, y * .8, 395], [0, y, 500]], .5, .85])),
       ...[-1, 1].map(s => [[[s * 190, 20 * s, 325], [s * 80, 20 * s, 325], [11 + s * 34, 12 * s, 330], [11 + s * 34, 12 * s, 350], [3 + s * 34, 12 * s, 395], [s * 38, 14 * s, 500]], .5, .72]),
@@ -29,7 +40,7 @@ const INFO = {
     ],
   },
   slim_air: {        // ports face down: the top is fixed, and the case lifts out of a skirt that stays on the desk
-    title: 'Slim air', dims: '162 × 182 × 358 mm, 9.3 L without feet', height: 316, foot: 42, half: 81, lift: 90, skirt: true,
+    title: 'Slim Air', dims: '162 × 182 × 358 mm, 9.3 L without feet', height: 316, foot: 42, half: 81, lift: 90, skirt: true,
     air: [
       // CPU: side intake, through the fins to the board, then out the rear
       ...[50, 87, 124].flatMap(z => [-46, 6].map(y => [[[200, y, z], [88, y, z], [58, y, z], [30, y + 8, z], [24, y + 40, z], [28, 76, z], [30, 98, z], [30, 210, z + 12]], .32, .55])),
@@ -41,7 +52,7 @@ const INFO = {
     ],
   },
 };
-const HASH = { ports_up: '#ports-up', slim_tower: '#slim-tower', slim_air: '#slim-air' };
+const HASH = { ports_up: '#ports-up', tower_down: '#tower-down', slim_tower: '#slim-tower', slim_air: '#slim-air' };
 const fromHash = () => Object.keys(HASH).find(k => HASH[k] === location.hash) || 'ports_up';
 const ABOUT = {
   MiniITX_170x170: ['Mini-ITX motherboard', 'Generic AM5 board. Exact port positions depend on the model.'],
