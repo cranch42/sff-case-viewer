@@ -1,4 +1,4 @@
-// 3D viewer for the two case concepts. Scene units are mm, Z up inside `root`.
+// 3D viewer for the case concepts. Scene units are mm, Z up inside `root`.
 {
 const $ = id => document.getElementById(id);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -28,10 +28,26 @@ const INFO = {
       ...[220, 262].map(z => [[[190, 38, z], [82, 38, z], [46, 42, z], [40, 66, z], [40, 100, z], [40, 210, z]], .45, .7]),
     ],
   },
+  slim_air: {
+    title: 'Slim air', dims: '162 × 182 × 388 mm, 10.6 L without feet', height: 360, foot: 28, half: 81, lift: 130,
+    air: [
+      // CPU: side intake, down through the fins to the board, then up through the strip of slots or out the rear
+      ...[-30, 14, 58].map(y => [[[200, y, 232], [88, y, 232], [58, y, 236], [30, y * .9, 248], [24, y * .9, 280], [44, y * .9, 298], [57, y * .9, 325], [57, y * .9, 362], [57, y * .9, 480]], .35, .6]),
+      ...[185, 215].map(z => [[[200, 40, z], [88, 40, z], [58, 42, z], [30, 52, z], [26, 74, z], [30, 98, z], [30, 210, z + 12]], .4, .62]),
+      // GPU: the upper fan pushes through the fins, the lower one blows through the backplate
+      ...[-1, 1].map(s => [[[-190, 9 + s * 26, 239], [-86, 9 + s * 26, 239], [-58, 9 + s * 30, 239], [-42, s * 62, 239], [-40, s * 96, 239], [-40, s * 200, 253]], .4, .6]),
+      ...[-1, 1].map(s => [[[-190, 9 + s * 22, 118], [-86, 9 + s * 22, 118], [-46, 9 + s * 20, 116], [-14, 9 + s * 20, 108], [-3, s * 46, 90], [-3, s * 96, 80], [-3, s * 200, 88]], .4, .58]),
+      ...[45, 92].map(z => [[[200, 38, z], [88, 38, z], [52, 42, z], [46, 66, z], [46, 100, z], [46, 210, z]], .45, .7]),
+    ],
+  },
 };
+const HASH = { ports_up: '#ports-up', slim_tower: '#slim-tower', slim_air: '#slim-air' };
+const fromHash = () => Object.keys(HASH).find(k => HASH[k] === location.hash) || 'ports_up';
 const ABOUT = {
   MiniITX_170x170: ['Mini-ITX motherboard', 'Generic AM5 board. Exact port positions depend on the model.'],
   'GPU_2.5slot_304x137x50': ['Graphics card, 2.5 slots', '304 × 137 × 50 mm. The fan farthest from the ports blows through the backplate into its own channel.'],
+  'GPU_2.5slot_249x126x50': ['Graphics card, 2.5 slots, two fans', '249 × 126 × 50 mm, the size of an ASUS Dual RTX 5070. The lower fan blows through the backplate.'],
+  'Cooler_LP70_128x146x70': ['Noctua NH-L12S', '70 mm tall with the fan under the fins. Takes cool air straight from the side wall.'],
   'PSU_Loki_125x125x63.5': ['ROG Loki SFX-L', 'Draws air from the side wall and exhausts to the rear.'],
   'PSU_SFX_125x100x63.5': ['Corsair SF750', 'Draws air from the side wall and exhausts to the rear.'],
   'Cooler_NH-D12L_113x125x145': ['Noctua NH-D12L', 'Two towers in line with the vertical airflow.'],
@@ -41,7 +57,7 @@ const ABOUT = {
   'AIO_120_rad+fan_157x120x52': ['120 mm radiator and fan', 'Exhausts up. Slots right below bring it fresh air.'],
 };
 const S = { build: 'ports_up', walls: 'solid', tone: 'light', cover: false, air: false, cables: false, power: false, desk: false };
-if (location.hash === '#slim-tower') S.build = 'slim_tower';
+S.build = fromHash();
 
 // ------------------------------------------------------------------ scene
 const canvas = $('view');
@@ -269,10 +285,10 @@ for (const id of ['build', 'walls', 'tone']) $(id).addEventListener('click', e =
   const v = e.target.dataset.v;
   if (!v || S[id] === v) return;
   S[id] = v; say(); apply();
-  if (id === 'build') { history.replaceState(null, '', v === 'slim_tower' ? '#slim-tower' : '#ports-up'); home(true); }
+  if (id === 'build') { history.replaceState(null, '', HASH[v]); home(true); }
 });
 addEventListener('hashchange', () => {
-  const v = location.hash === '#slim-tower' ? 'slim_tower' : 'ports_up';
+  const v = fromHash();
   if (v !== S.build) { S.build = v; apply(); home(true); }
 });
 addEventListener('keydown', e => {
