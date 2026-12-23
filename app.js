@@ -53,7 +53,7 @@ const INFO = {
   },
 };
 const HASH = { ports_up: '#ports-up', tower_down: '#tower-down', slim_tower: '#slim-tower', slim_air: '#slim-air' };
-const fromHash = () => Object.keys(HASH).find(k => HASH[k] === location.hash) || 'ports_up';
+const fromHash = () => Object.keys(HASH).find(k => HASH[k] === location.hash) || 'tower_down';
 const ABOUT = {
   MiniITX_170x170: ['Mini-ITX motherboard', 'Generic AM5 board. Exact port positions depend on the model.'],
   'GPU_2.5slot_304x137x50': ['Graphics card, 2.5 slots', '304 × 137 × 50 mm. The fan farthest from the ports blows through the backplate into its own channel.'],
@@ -67,7 +67,7 @@ const ABOUT = {
   AIO_Pump_72x72x40: ['Liquid cooler pump', 'Hoses leave toward the front to clear the memory.'],
   'AIO_120_rad+fan_157x120x52': ['120 mm radiator and fan', 'Exhausts up. Slots right below bring it fresh air.'],
 };
-const S = { build: 'ports_up', walls: 'solid', tone: 'light', cover: false, air: false, cables: false, power: false, desk: false };
+const S = { build: 'tower_down', walls: 'solid', tone: 'light', cover: false, air: false, cables: false, power: false, desk: false };
 S.build = fromHash();
 
 // ------------------------------------------------------------------ scene
