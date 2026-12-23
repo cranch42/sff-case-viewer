@@ -10,8 +10,8 @@ const INFO = {
     title: 'Ports up', dims: '268 × 180 × 394 mm, 17.7 L without feet', height: 366, foot: 28, half: 134, lift: 130,
     air: [
       // CPU: floor intake, tower cooler, top exhaust. [points, share of the path where the air starts to warm up, where it is warm]
-      ...[-22, 22].flatMap(d => [-24, 24].map(y => [[[d < 0 ? -215 : 215, y * 2, -14], [d * 3.6, y, -14], [3 + d, y, 10], [6 + d, y, 100], [31 + d, 14 + y, 190], [31 + d, 14 + y, 270], [61 + d * 1.3, 14 + y * 1.3, 320], [61 + d * 1.5, 14 + y * 1.5, 470]], .5, .75])),
-      [[[3, -200, -14], [3, -70, -14], [3, -20, 10], [6, -10, 100], [31, 0, 190], [31, 5, 270], [61, 10, 320], [61, 10, 470]], .5, .75],
+      ...[-22, 22].flatMap(d => [-24, 24].map(y => [[[d < 0 ? -215 : 215, y * 2, -14], [d * 3.6, y, -14], [3 + d, y, 10], [6 + d, y, 100], [31 + d, 14 + y, 190], [31 + d, 14 + y, 270], [61 + d * 1.3, y * 1.3, 320], [61 + d * 1.5, y * 1.5, 470]], .5, .75])),
+      [[[3, -200, -14], [3, -70, -14], [3, -20, 10], [6, -10, 100], [31, 0, 190], [31, 5, 270], [61, 0, 320], [61, 0, 470]], .5, .75],
       // GPU: two fans push through the fins to the front and rear, the lowest one blows through into the channel
       ...[256, 158].flatMap(z => [-1, 1].map(s => [[[-235, s * 26, z], [-140, s * 26, z], [-112, s * 30, z], [-95, s * 60, z], [-92, s * 95, z], [-92, s * 200, z + 14]], .4, .6])),
       ...[-1, 1].map(s => [[[-235, s * 22, 60], [-140, s * 22, 60], [-100, s * 18, 62], [-76, s * 16, 64], [-66, s * 40, 66], [-66, s * 95, 70], [-66, s * 200, 84]], .4, .58]),
@@ -21,23 +21,23 @@ const INFO = {
   slim_tower: {
     title: 'Slim tower', dims: '151 × 182 × 445 mm, 10.9 L without the base', height: 397, foot: 48, half: 76, lift: 140,
     air: [
-      ...[-45, 0, 40].flatMap(y => [40, 128].map(z => [[[190, y, z], [82, y, z], [60, y * .8 - 8, z + 8], [54, -44, 176], [48, -46, 250], [28, -30, 318], [16, y * .5, 345], [11, y * .8, 395], [11, y, 500]], .5, .85])),
-      ...[-1, 1].map(s => [[[s * 190, 20 * s, 325], [s * 80, 20 * s, 325], [11 + s * 34, 12 * s, 330], [11 + s * 34, 12 * s, 350], [11 + s * 34, 12 * s, 395], [11 + s * 38, 14 * s, 500]], .5, .72]),
+      ...[-45, 0, 40].flatMap(y => [40, 128].map(z => [[[190, y, z], [82, y, z], [60, y * .8 - 8, z + 8], [54, -44, 176], [48, -46, 250], [28, -30, 318], [16, y * .5, 345], [3, y * .8, 395], [0, y, 500]], .5, .85])),
+      ...[-1, 1].map(s => [[[s * 190, 20 * s, 325], [s * 80, 20 * s, 325], [11 + s * 34, 12 * s, 330], [11 + s * 34, 12 * s, 350], [3 + s * 34, 12 * s, 395], [s * 38, 14 * s, 500]], .5, .72]),
       ...[58, 156].flatMap(z => [-1, 1].map(s => [[[-180, s * 26 - 4, z], [-82, s * 26 - 4, z], [-52, s * 30, z], [-36, s * 60, z], [-34, s * 96, z], [-34, s * 200, z + 14]], .4, .6])),
       ...[-18, 14].map(y => [[[-180, y, 254], [-82, y, 254], [-40, y, 252], [-13, y, 250], [-1, y + 20, 252], [-1, 96, 256], [-1, 200, 268]], .4, .58]),
       ...[220, 262].map(z => [[[190, 38, z], [82, 38, z], [46, 42, z], [40, 66, z], [40, 100, z], [40, 210, z]], .45, .7]),
     ],
   },
-  slim_air: {
-    title: 'Slim air', dims: '162 × 182 × 388 mm, 10.6 L without feet', height: 360, foot: 28, half: 81, lift: 130,
+  slim_air: {        // ports face down: the top is fixed, and the case lifts out of a skirt that stays on the desk
+    title: 'Slim air', dims: '162 × 182 × 358 mm, 9.3 L without feet', height: 316, foot: 42, half: 81, lift: 90, skirt: true,
     air: [
-      // CPU: side intake, down through the fins to the board, then up through the strip of slots or out the rear
-      ...[-30, 14, 58].map(y => [[[200, y, 232], [88, y, 232], [58, y, 236], [30, y * .9, 248], [24, y * .9, 280], [44, y * .9, 298], [57, y * .9, 325], [57, y * .9, 362], [57, y * .9, 480]], .35, .6]),
-      ...[185, 215].map(z => [[[200, 40, z], [88, 40, z], [58, 42, z], [30, 52, z], [26, 74, z], [30, 98, z], [30, 210, z + 12]], .4, .62]),
-      // GPU: the upper fan pushes through the fins, the lower one blows through the backplate
-      ...[-1, 1].map(s => [[[-190, 9 + s * 26, 239], [-86, 9 + s * 26, 239], [-58, 9 + s * 30, 239], [-42, s * 62, 239], [-40, s * 96, 239], [-40, s * 200, 253]], .4, .6]),
-      ...[-1, 1].map(s => [[[-190, 9 + s * 22, 118], [-86, 9 + s * 22, 118], [-46, 9 + s * 20, 116], [-14, 9 + s * 20, 108], [-3, s * 46, 90], [-3, s * 96, 80], [-3, s * 200, 88]], .4, .58]),
-      ...[45, 92].map(z => [[[200, 38, z], [88, 38, z], [52, 42, z], [46, 66, z], [46, 100, z], [46, 210, z]], .45, .7]),
+      // CPU: side intake, through the fins to the board, then out the rear
+      ...[50, 87, 124].flatMap(z => [-46, 6].map(y => [[[200, y, z], [88, y, z], [58, y, z], [30, y + 8, z], [24, y + 40, z], [28, 76, z], [30, 98, z], [30, 210, z + 12]], .32, .55])),
+      // GPU: the lower fan pushes through the fins, the upper one blows through the backplate and the warm air rises to the cover
+      ...[-1, 1].map(s => [[[-190, s * 26 - 9, 71], [-86, s * 26 - 9, 71], [-58, s * 30 - 9, 71], [-42, s * 62, 71], [-40, s * 96, 71], [-40, s * 200, 85]], .4, .6]),
+      ...[-1, 1].map(s => [[[-190, s * 22 - 9, 188], [-86, s * 22 - 9, 188], [-46, s * 20 - 9, 190], [-14, s * 20 - 9, 200], [-3, s * 46, 212], [-3, s * 96, 220], [-3, s * 200, 236]], .4, .58]),
+      ...[-30, 20].map(y => [[[-190, y, 200], [-86, y, 200], [-46, y, 202], [-14, y, 212], [-3, y, 250], [8, y, 292], [40, y, 308.5], [57, y, 309], [57, y, 325], [57, y, 430]], .3, .48]),
+      ...[200, 236].map(z => [[[200, 38, z], [88, 38, z], [52, 42, z], [46, 66, z], [46, 100, z], [46, 210, z]], .45, .7]),
     ],
   },
 };
@@ -46,7 +46,7 @@ const fromHash = () => Object.keys(HASH).find(k => HASH[k] === location.hash) ||
 const ABOUT = {
   MiniITX_170x170: ['Mini-ITX motherboard', 'Generic AM5 board. Exact port positions depend on the model.'],
   'GPU_2.5slot_304x137x50': ['Graphics card, 2.5 slots', '304 × 137 × 50 mm. The fan farthest from the ports blows through the backplate into its own channel.'],
-  'GPU_2.5slot_249x126x50': ['Graphics card, 2.5 slots, two fans', '249 × 126 × 50 mm, the size of an ASUS Dual RTX 5070. The lower fan blows through the backplate.'],
+  'GPU_2.5slot_249x126x50': ['Graphics card, 2.5 slots, two fans', '249 × 126 × 50 mm, the size of an ASUS Dual RTX 5070. The fan farthest from the ports blows through the backplate.'],
   'Cooler_LP70_128x146x70': ['Noctua NH-L12S', '70 mm tall with the fan under the fins. Takes cool air straight from the side wall.'],
   'PSU_Loki_125x125x63.5': ['ROG Loki SFX-L', 'Draws air from the side wall and exhausts to the rear.'],
   'PSU_SFX_125x100x63.5': ['Corsair SF750', 'Draws air from the side wall and exhausts to the rear.'],
@@ -145,7 +145,8 @@ const built = {};
 function make(name) {
   if (built[name]) return built[name];
   const b = { group: new THREE.Group(), rotors: [], shell: [], cables: [], cover: null, cap: null };
-  for (const [key, label, role, m] of MODEL.builds[name]) {
+  for (const [key, label, kind, m] of MODEL.builds[name]) {
+    const role = label === 'Skirt' ? 'cover' : kind === 'cover' && INFO[name].skirt ? 'body' : kind;      // `cover` is the part that comes off
     const o = new THREE.Group();
     o.matrixAutoUpdate = false;
     o.matrix.set(...m);
@@ -219,6 +220,7 @@ let now, dirty = true;
 const anim = { lift: 0, press: 0, spin: 0 };
 const press = (id, on) => $(id).setAttribute('aria-pressed', on);
 const pick = (id, v) => $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+const lidName = () => INFO[S.build].skirt ? (S.cover ? 'Put skirt back' : 'Take off skirt') : S.cover ? 'Close cover' : 'Lift cover';
 function home(jump) {
   const i = INFO[S.build], lift = S.cover ? i.lift : 0, h = i.height + i.foot + lift;
   const target = V(0, h / 2, 0), dir = V(-1, .62, 1.35).normalize(), half = Math.tan(cam.fov * Math.PI / 360);
@@ -252,7 +254,8 @@ function apply() {
   $('air-key').hidden = !S.air;
   pick('build', S.build); pick('walls', S.walls); pick('tone', S.tone);
   press('cover', S.cover); press('air', S.air); press('cables', S.cables); press('desk', S.desk); press('power', S.power);
-  $('cover').textContent = S.cover ? 'Close cover' : 'Lift cover';
+  $('cover').textContent = lidName();
+  $('cover').title = lidName() + ' (C)';
   dirty = gl.shadowMap.needsUpdate = true;
 }
 function say(name, text) {
@@ -314,20 +317,24 @@ function over(e, o) {                          // cheap hover test, against the 
   ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam);
   return ray.ray.intersectBox(box.setFromObject(o), spot) ? spot.distanceTo(cam.position) : Infinity;
 }
+function lidAt(e) {                            // the skirt is mostly slots, so any point on its sides counts
+  const d = over(e, now.cover);
+  return INFO[S.build].skirt && spot.y > box.max.y - .5 ? Infinity : d;
+}
 let hover = 0;
 canvas.addEventListener('pointermove', e => {     // show that the cover and the key can be clicked
   if (e.buttons || zoomTo || e.pointerType === 'touch' || e.timeStamp - hover < 80) return;
   hover = e.timeStamp;
-  const shown = S.walls !== 'off', lid = shown && over(e, now.cover) < Infinity, key = shown && over(e, now.cap) < Infinity;
+  const shown = S.walls !== 'off', lid = shown && lidAt(e) < Infinity, key = shown && over(e, now.cap) < Infinity;
   canvas.style.cursor = lid || key ? 'pointer' : 'grab';
-  canvas.title = key ? 'Power' : lid ? (S.cover ? 'Close cover' : 'Lift cover') : '';
+  canvas.title = key ? 'Power' : lid ? lidName() : '';
 });
 canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; fly = null; zoomTo = 0; });
 canvas.addEventListener('pointerup', e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   const u = hit(e);
   if (u?.label.startsWith('Power key')) return power();
-  if (u?.role === 'cover') return cover();
+  if (u?.role === 'cover' || INFO[S.build].skirt && S.walls !== 'off' && lidAt(e) < Infinity) return cover();
   const a = u && (u.about || ABOUT[u.key] || (u.label.startsWith('AIO hose') && ['Cooler hoses', 'About 26 and 29 cm along this route. Real hoses are often longer, so the slack needs a place.']) ||
     (u.label.startsWith('Antenna') && ['Wi-Fi antenna', 'Folded flat so that it stays hidden.']));
   a ? say(a[0] + '.', a[1]) : say();
@@ -361,7 +368,9 @@ function frame(t) {
     if (k !== 'spin') gl.shadowMap.needsUpdate = true;
   };
   near('lift', S.cover ? 1 : 0, 1.6); near('press', 0, 5); near('spin', S.power ? 1 : 0, .8);
-  now.cover.position.z = ease(anim.lift) * INFO[S.build].lift;
+  const up = ease(anim.lift) * INFO[S.build].lift, skirt = INFO[S.build].skirt;
+  now.cover.position.z = skirt ? -up : up;
+  root.position.y = INFO[S.build].foot + (skirt ? up : 0);
   now.cap.position.y = 3.8 * Math.sin(Math.PI * anim.press);
   if (anim.spin > 0 && !calm) {
     now.rotors.forEach(({ mesh, axis }) => mesh.rotateOnAxis(axis, -anim.spin * dt * 9));
